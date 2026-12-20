@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d26">
+  <title>Alergie</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f9f2ff;
+      --muted: #b6aacb;
+      --gold: #ffd35a;
+      --pink: #ff5b83;
+      --violet: #8d5cff;
+      --panel: rgba(32, 24, 61, .8);
+      --line: rgba(222, 198, 255, .16);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: #100d26; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 56% 45%, rgba(116, 63, 180, .2), transparent 43%),
+        radial-gradient(ellipse at 8% 12%, rgba(229, 55, 116, .14), transparent 34%),
+        linear-gradient(145deg, #17102f 0%, #100d26 50%, #1c1039 100%);
+    }
+    body::before, body::after {
+      position: fixed; z-index: -1; pointer-events: none; content: "";
+      width: 410px; height: 410px; border-radius: 50%; filter: blur(80px); opacity: .16;
+    }
+    body::before { top: 28%; left: -250px; background: #e9418c; }
+    body::after { right: -260px; bottom: -180px; background: #7653ff; }
+    button { font: inherit; }
+    .page { width: min(1380px, 100%); margin: 0 auto; padding: 22px 30px 34px; }
+    .topbar { display:flex; align-items:center; justify-content:flex-end; gap:20px; max-width:1260px; margin:0 auto 5px; }
+    .intro { width:100%; text-align:center; margin:0 0 18px; position:relative; z-index:1; }
+    h1 { display:inline-block; margin:0; font-size:clamp(42px,6.2vw,72px); line-height:.92; letter-spacing:.075em; font-weight:1000; text-transform:uppercase; color:#fff6d8; background:linear-gradient(180deg,#fff8cb 4%,#ffd64f 39%,#ff943b 76%,#ee3768 100%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 5px 0 #622141) drop-shadow(0 9px 22px #ff8a3d55); }
+    .subtitle { display:table; margin:11px auto 0; padding:6px 15px 7px; border:1px solid #ffd66a55; border-radius:999px; background:linear-gradient(90deg,#ffca4320,#ff5d8720); color:#ffe7a2; font-family:ui-monospace,monospace; font-size:clamp(11px,1.35vw,15px); font-weight:900; letter-spacing:.11em; box-shadow:inset 0 0 15px #ffcf4220,0 0 22px #f8714320; }
+    .stage {
+      display:grid;
+      grid-template-columns: 220px minmax(0, 900px);
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      max-width:1190px;
+      margin: 0 auto;
+      min-height: min(660px, 58vw);
+      position:relative;
+    }
+    .stage::before { content:""; position:absolute; z-index:0; pointer-events:none; left:56%; top:50%; width:min(680px,67vw); aspect-ratio:1; transform:translate(-50%,-52%); border:1px solid #ffc85422; border-radius:50%; background:radial-gradient(circle, #cb5cff10 0 34%, transparent 68%); box-shadow:0 0 50px #de4c8f12,inset 0 0 55px #4e38bc12; }
+    .character-rail { position:relative; align-self:stretch; display:flex; align-items:center; justify-content:center; min-width:0; }
+    .character-wrap { position:relative; width:min(100%, 218px); height: min(465px, 39vw); min-height:300px; display:flex; align-items:flex-end; justify-content:center; opacity:0; transform:translate3d(-28px,22px,0) scale(.93); filter:drop-shadow(0 16px 27px rgba(0,0,0,.4)); }
+    .character-wrap.is-in { animation: monika-enter .9s cubic-bezier(.16,.84,.27,1) forwards, monika-bob 4.7s ease-in-out 1s infinite; }
+    .character-wrap img { display:block; height:100%; width:100%; object-fit:contain; object-position:center bottom; }
+    @keyframes monika-enter { 0% { opacity:0; transform:translate3d(-28px,22px,0) scale(.93); } 70% { opacity:1; transform:translate3d(5px,-3px,0) scale(1.015); } 100% { opacity:1; transform:translate3d(0,0,0) scale(1); } }
+    @keyframes monika-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+    .speech {
+      position:absolute; z-index:6; top:5%; left:56%; width:max-content; max-width:240px; min-width:185px;
+      transform:translate(-50%, 8px) scale(.92); transform-origin:50% 100%; opacity:0;
+      padding:14px 17px 15px; border:2px solid #3b245e; border-radius:18px 18px 18px 6px;
+      background:linear-gradient(145deg,#fffdfa,#f7edff); color:#38214f; box-shadow:0 9px 28px #08051c70, inset 0 2px #fff;
+      font-size:14px; font-weight:800; line-height:1.22; text-align:center;
+    }
+    .speech.is-in { animation:bubble-in .55s cubic-bezier(.16,.9,.3,1.3) .38s forwards; }
+    .speech::after { content:""; position:absolute; bottom:-12px; left:74px; width:21px; height:19px; background:#f7edff; border-left:2px solid #3b245e; border-bottom:2px solid #3b245e; transform:skewY(-27deg) rotate(-17deg); border-bottom-left-radius:5px; }
+    .speech-text::after { content:""; display:inline-block; width:2px; height:1em; margin-left:3px; vertical-align:-2px; background:#9a52dc; animation:caret .75s steps(2) infinite; }
+    .speech.done .speech-text::after { opacity:0; }
+    @keyframes bubble-in { to { opacity:1; transform:translate(-50%,0) scale(1); } }
+    @keyframes caret { 50% { opacity:0; } }
+    .machine-column { min-width:0; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .machine-column > section[aria-label="Automat se třemi válci"] { width:100%; max-width:900px; }
+    .machine-stage { position:relative; width:100%; max-width:900px; aspect-ratio:1504 / 1341; isolation:isolate; filter:drop-shadow(0 20px 33px #08051c70); }
+    .machine-art { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 24px #ffb84c14); user-select:none; pointer-events:none; }
+    .lever-art { position:absolute; z-index:4; inset:0; display:block; width:100%; height:100%; object-fit:contain; object-position:center; transform-origin:81.78% 57.42%; transform:rotate(0deg); transition:transform .18s cubic-bezier(.2,.8,.2,1); user-select:none; pointer-events:none; }
+    .machine-stage.lever-pulled .lever-art { transform:rotate(30deg); }
+    .machine-stage.lever-pulled { animation:machine-pull .62s cubic-bezier(.15,.75,.22,1); }
+    @keyframes machine-pull { 0% { transform:translateY(0) rotate(0); } 18% { transform:translateY(6px) rotate(-.65deg); } 44% { transform:translateY(-2px) rotate(.35deg); } 67% { transform:translateY(3px) rotate(-.2deg); } 100% { transform:translateY(0) rotate(0); } }
+    .machine-stage::before { content:""; position:absolute; left:23%; top:39%; width:47%; height:29%; border-radius:18px; background:radial-gradient(ellipse,#fff5df 0%,#f4dfd3 65%,#574260 100%); box-shadow:0 0 28px #f4c65c44; z-index:0; }
+    .reels-window {
+      position:absolute; z-index:1; left:20.9%; top:39.45%; width:52.7%; height:29.3%;
+      padding:.5%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.2%;
+      overflow:hidden; border-radius:4.7%; background:linear-gradient(180deg,#34223e,#171426 7%,#21172d 94%,#51334e);
+      box-shadow:inset 0 0 0 3px #24172c, inset 0 0 0 6px #947348, inset 0 0 0 9px #231628, 0 0 0 1px #ffdc72;
+    }
+    .reel {
+      position:relative; min-width:0; display:grid; place-items:center; overflow:hidden;
+      border:1px solid rgba(47,31,53,.95); border-radius:11px;
+      background:linear-gradient(90deg,#d9c6d6 0%,#fff5ed 9%,#f8eadd 72%,#dbc9d4 100%);
+      box-shadow:inset 0 0 15px #27152a88, inset 0 4px 11px #fff8;
+    }
+    .reel:not(:last-child)::after { content:""; position:absolute; z-index:2; right:-3%; top:0; width:7px; height:100%; background:linear-gradient(90deg,#281728,#6f5271,#26182c); box-shadow:1px 0 #f4c65a; }
+    .reel::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(49,31,53,.1),transparent 30%,transparent 68%,rgba(49,31,53,.13)); z-index:1; pointer-events:none; }
+    .symbol { position:absolute; z-index:3; inset:0; display:grid; place-items:center; filter:drop-shadow(0 5px 2px rgba(51,25,48,.22)); }
+    .symbol img, .card-icon img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; user-select:none; pointer-events:none; }
+    .symbol img { width:76%; height:74%; }
+    .reel.spinning .symbol img { animation:symbol-hop .09s linear infinite alternate; filter:blur(1.15px) saturate(1.12); }
+    @keyframes symbol-hop { from { transform:translateY(-8px) scale(.96); } to { transform:translateY(8px) scale(1.02); } }
+    .reel.land { animation: land .48s cubic-bezier(.15,.88,.25,1.4); }
+    @keyframes land { 0% { transform:translateY(-12px); } 55% { transform:translateY(5px); } 100% { transform:translateY(0); } }
+    .lever-hit { position:absolute; z-index:6; left:77%; top:30%; width:17%; height:43%; border:0; border-radius:40% 40% 28% 28%; padding:0; cursor:grab; background:transparent; -webkit-tap-highlight-color:transparent; }
+    .lever-hit::before { content:""; position:absolute; inset:-3%; border:2px solid #ffe27a; border-radius:48%; opacity:0; transform:scale(.72); pointer-events:none; }
+    .lever-hit:active { cursor:grabbing; }
+    .lever-hit:hover { background:radial-gradient(ellipse, #ffe9a116, transparent 70%); }
+    .lever-hit:focus-visible { outline:3px solid #fff4bd; outline-offset:3px; }
+    .lever-hit.pulled::before { animation:lever-flash .5s ease-out; }
+    @keyframes lever-flash { 0% { opacity:.9; transform:scale(.72); } 100% { opacity:0; transform:scale(1.2); } }
+    .sparkles { position:absolute; z-index:5; inset:14% 12% 18%; pointer-events:none; opacity:0; }
+    .sparkles.show { animation:sparkle-field 1.5s ease-out; }
+    .sparkles i { position:absolute; color:#ffe78f; font-style:normal; text-shadow:0 0 12px #ffd65a; animation:twinkle .75s ease-out both; }
+    .sparkles i:nth-child(1){left:10%;top:30%;font-size:20px}.sparkles i:nth-child(2){left:84%;top:22%;font-size:14px;animation-delay:.12s}.sparkles i:nth-child(3){left:67%;top:80%;font-size:21px;animation-delay:.2s}.sparkles i:nth-child(4){left:20%;top:72%;font-size:13px;animation-delay:.08s}
+    @keyframes sparkle-field { 0%{opacity:0} 20%{opacity:1} 100%{opacity:0} }
+    @keyframes twinkle { 0%{transform:scale(.3) rotate(-35deg)} 55%{transform:scale(1.2) rotate(15deg)} 100%{transform:scale(.6) rotate(35deg)} }
+    .results { width:min(810px,100%); margin: -4px 0 0; position:relative; z-index:2; }
+    .results-head { display:flex; align-items:center; justify-content:center; margin:0 2px 11px; text-align:center; }
+    .results-title { margin:0; font-size:14px; font-weight:1000; letter-spacing:.2em; text-transform:uppercase; color:#fff1cf; text-shadow:0 0 16px #f4a54b44; }
+    .result-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .result-card {
+      position:relative; display:grid; grid-template-columns:55px 1fr; align-items:center; gap:9px; min-height:78px; padding:10px 12px;
+      overflow:hidden; border:1px solid var(--line); border-radius:15px; background:linear-gradient(135deg,rgba(54,39,89,.85),rgba(27,20,52,.9));
+      box-shadow:0 10px 24px #08061a33; opacity:.72; transform:translateY(7px); transition:opacity .35s ease,transform .35s ease,border-color .35s ease,background .35s ease;
+    }
+    .result-card::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:linear-gradient(#ffdd76,#ff5b83); opacity:.65; }
+    .result-card.ready { opacity:1; transform:translateY(0); border-color:#edc76550; background:linear-gradient(135deg,rgba(71,49,111,.94),rgba(34,24,61,.96)); }
+    .result-card.pop { animation:card-pop .54s cubic-bezier(.18,.9,.3,1.3); }
+    @keyframes card-pop { 0%{transform:translateY(10px) scale(.96)} 72%{transform:translateY(-4px) scale(1.025)} 100%{transform:translateY(0) scale(1)} }
+    .card-icon { display:block; width:54px; aspect-ratio:1.2; filter:drop-shadow(0 4px 5px #07051288); }
+    .translation { min-width:0; display:flex; flex-direction:column; gap:3px; padding-right:15px; }
+    .translation .czech { color:#fff5da; font-size:15px; font-weight:900; line-height:1.1; }
+    .sound-button { display:grid; place-items:center; flex:0 0 auto; width:42px; height:42px; border:1px solid #ffdc7655; border-radius:50%; background:linear-gradient(145deg,#543267,#211632); color:#ffe39a; cursor:pointer; box-shadow:0 0 20px #de62c222,inset 0 1px #fff2; transition:background .2s ease,transform .2s ease,box-shadow .2s ease; }
+    .sound-button svg { width:20px; height:20px; overflow:visible; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .sound-button .audio-slash { display:none; }
+    .sound-button.is-muted .audio-wave { display:none; }
+    .sound-button.is-muted .audio-slash { display:block; }
+    .sound-button.needs-gesture { border-color:#ffe17f; animation:audio-pulse 1.25s ease-in-out infinite; }
+    @keyframes audio-pulse { 50% { box-shadow:0 0 0 5px #ffd35a18,0 0 25px #ffd35a77,inset 0 1px #fff2; } }
+    .sound-button:hover { background:linear-gradient(145deg,#704181,#332047); transform:scale(1.07); box-shadow:0 0 22px #f4a54b44; }
+    .toast { position:fixed; z-index:20; left:50%; bottom:18px; transform:translate(-50%,18px); opacity:0; pointer-events:none; padding:9px 14px; border:1px solid #ffffff25; border-radius:999px; background:#22183b; color:#f3e7ff; box-shadow:0 9px 24px #0007; font-size:11px; transition:opacity .2s ease,transform .2s ease; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width: 790px) {
+      .page { padding:16px 15px 24px; }
+      .stage { grid-template-columns:150px minmax(0,1fr); gap:0; min-height:0; margin-top:10px; }
+      .character-wrap { height: min(360px, 51vw); min-height:250px; width:160px; }
+      .speech { top:8%; min-width:158px; max-width:195px; font-size:12px; padding:11px 12px; }
+      .reels-window { border-radius:4%; }
+      .reel { border-radius:7px; }
+      .results { max-width:720px; margin-top:-1px; }
+      .result-card { grid-template-columns:44px 1fr; gap:6px; min-height:68px; padding:8px; }
+      .card-icon { width:42px; }
+      .translation .czech { font-size:13px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { margin-bottom:8px; }
+      .sound-button { width:36px; height:36px; }
+      .intro { margin-bottom:13px; }
+      .subtitle { max-width:310px; margin:8px auto 0; font-size:11px; line-height:1.4; }
+      .stage { display:flex; flex-direction:column; gap:0; margin-top:0; }
+      .character-rail { order:0; position:absolute; z-index:5; left:4px; top:122px; width:112px; height:190px; justify-content:flex-start; pointer-events:none; }
+      .character-wrap { min-height:0; width:112px; height:190px; }
+      .speech { top:-49px; left:78px; min-width:148px; width:148px; transform:translate(-50%,8px) scale(.92); font-size:10px; padding:9px 9px; border-radius:13px; }
+      .speech.is-in { animation:bubble-in .55s cubic-bezier(.16,.9,.3,1.3) .38s forwards; }
+      .speech::after { left:50px; }
+      .machine-column { width:100%; margin-top:22px; }
+      .machine-stage { width:100%; }
+      .results { margin-top:-2px; }
+      .results-head { align-items:center; margin-bottom:8px; }
+      .results-title { font-size:10px; letter-spacing:.12em; }
+      .result-grid { gap:6px; }
+      .result-card { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:99px; padding:7px 8px; border-radius:12px; }
+      .card-icon { width:40px; margin:0 auto 1px; }
+      .translation { gap:2px; padding-right:0; }
+      .translation .czech { font-size:11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <button class="sound-button" id="sound-button" type="button" aria-label="Vypnout zvuk" title="Zvuk zapnutý">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path class="audio-wave" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/><path class="audio-slash" d="m16 9 5 6m0-6-5 6"/></svg>
+      </button>
+    </header>
+    <main class="stage">
+      <aside class="character-rail" aria-label="Monika">
+        <div class="character-wrap" id="character-wrap">
+          <img src="assets/monika-cutout.png" alt="Monika v černém kabátu a brýlích">
+          <div class="speech" id="speech"><span class="speech-text" id="speech-text" aria-live="polite"></span></div>
+        </div>
+      </aside>
+      <div class="machine-column">
+        <div class="intro">
+          <h1>Alergie</h1>
+          <p class="subtitle" id="date-line"></p>
+        </div>
+        <section aria-label="Automat se třemi válci">
+        <div class="machine-stage" id="machine-stage">
+      <img class="machine-art" src="assets/slot-base.png?v=3" alt="Červený hrací automat">
+          <img class="lever-art" src="assets/lever.png?v=1" alt="" aria-hidden="true">
+          <div class="reels-window" id="reels-window" aria-label="Tři válce automatu"></div>
+          <button class="lever-hit" id="lever" type="button" aria-label="Zatáhnout za páku a zatočit"></button>
+          <div class="sparkles" id="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+        </div>
+        </section>
+        <section class="results" aria-labelledby="results-title">
+          <div class="results-head">
+            <h2 class="results-title" id="results-title">Dnešní alergie</h2>
+          </div>
+          <div class="result-grid" id="result-grid" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <audio id="voice" src="assets/voice-louder.mp3" preload="auto" playsinline></audio>
+
+  <script>
+    const items = [
+      {en:'Apple',cs:'jablko',r:0,c:0},{en:'Banana',cs:'banán',r:0,c:1},{en:'Orange',cs:'pomeranč',r:0,c:2},{en:'Strawberry',cs:'jahoda',r:0,c:3},{en:'Blueberry',cs:'borůvka',r:0,c:4},{en:'Grapes',cs:'hroznové víno',r:0,c:5},{en:'Watermelon',cs:'vodní meloun',r:0,c:6},{en:'Mango',cs:'mango',r:0,c:7},{en:'Pineapple',cs:'ananas',r:0,c:8},{en:'Cherry',cs:'třešně',r:0,c:9},
+      {en:'Pear',cs:'hruška',r:1,c:0},{en:'Peach',cs:'broskev',r:1,c:1},{en:'Kiwi',cs:'kiwi',r:1,c:2},{en:'Lemon',cs:'citron',r:1,c:3},{en:'Lime',cs:'limetka',r:1,c:4},{en:'Coconut',cs:'kokos',r:1,c:5},{en:'Avocado',cs:'avokádo',r:1,c:6},{en:'Tomato',cs:'rajče',r:1,c:7},{en:'Carrot',cs:'mrkev',r:1,c:8},{en:'Potato',cs:'brambora',r:1,c:9},
+      {en:'Onion',cs:'cibule',r:2,c:0},{en:'Garlic',cs:'česnek',r:2,c:1},{en:'Broccoli',cs:'brokolice',r:2,c:2},{en:'Lettuce',cs:'salát',r:2,c:3},{en:'Cabbage',cs:'zelí',r:2,c:4},{en:'Mushroom',cs:'žampion',r:2,c:5},{en:'Corn',cs:'kukuřice',r:2,c:6},{en:'Pepper',cs:'paprika',r:2,c:7},{en:'Chili',cs:'chilli paprička',r:2,c:8},{en:'Eggplant',cs:'lilek',r:2,c:9},
+      {en:'Cheese',cs:'sýr',r:3,c:0},{en:'Milk',cs:'mléko',r:3,c:1},{en:'Yogurt',cs:'jogurt',r:3,c:2},{en:'Butter',cs:'máslo',r:3,c:3},{en:'Egg',cs:'vejce',r:3,c:4},{en:'Bacon',cs:'slanina',r:3,c:5},{en:'Ham',cs:'šunka',r:3,c:6},{en:'Sausage',cs:'klobása',r:3,c:7},{en:'Steak',cs:'hovězí steak',r:3,c:8},{en:'Chicken',cs:'kuře',r:3,c:9},
+      {en:'Fish',cs:'ryba',r:4,c:0},{en:'Shrimp',cs:'kreveta',r:4,c:1},{en:'Salmon',cs:'losos',r:4,c:2},{en:'Tuna',cs:'tuňák',r:4,c:3},{en:'Crab',cs:'krab',r:4,c:4},{en:'Lobster',cs:'humr',r:4,c:5},{en:'Octopus',cs:'chobotnice',r:4,c:6},{en:'Squid',cs:'oliheň',r:4,c:7},{en:'Mussel',cs:'slávka',r:4,c:8},{en:'Oyster',cs:'ústřice',r:4,c:9},
+      {en:'Bread',cs:'chléb',r:5,c:0},{en:'Baguette',cs:'bageta',r:5,c:1},{en:'Toast',cs:'toast',r:5,c:2},{en:'Croissant',cs:'croissant',r:5,c:3},{en:'Pretzel',cs:'preclík',r:5,c:4},{en:'Donut',cs:'kobliha',r:5,c:5},{en:'Cupcake',cs:'cupcake',r:5,c:6},{en:'Cake',cs:'dort',r:5,c:7},{en:'Pie',cs:'koláč',r:5,c:8},{en:'Muffin',cs:'muffin',r:5,c:9},
+      {en:'Cookie',cs:'sušenka',r:6,c:0},{en:'Chocolate',cs:'čokoláda',r:6,c:1},{en:'Candy',cs:'bonbon',r:6,c:2},{en:'Lollipop',cs:'lízátko',r:6,c:3},{en:'Ice Cream',cs:'zmrzlina',r:6,c:4},{en:'Popsicle',cs:'nanuk',r:6,c:5},{en:'Popcorn',cs:'popcorn',r:6,c:6},{en:'Fries',cs:'hranolky',r:6,c:7},{en:'Burger',cs:'hamburger',r:6,c:8},{en:'Pizza',cs:'pizza',r:6,c:9},
+      {en:'Hot Dog',cs:'hot dog',r:7,c:0},{en:'Taco',cs:'taco',r:7,c:1},{en:'Burrito',cs:'burrito',r:7,c:2},{en:'Sushi',cs:'sushi',r:7,c:3},{en:'Rice',cs:'rýže',r:7,c:4},{en:'Noodles',cs:'nudle',r:7,c:5},{en:'Soup',cs:'polévka',r:7,c:6},{en:'Salad',cs:'salát',r:7,c:7},{en:'Pasta',cs:'těstoviny',r:7,c:9}
+    ];
+
+    const reelsWindow = document.querySelector('#reels-window');
+    const resultGrid = document.querySelector('#result-grid');
+    const lever = document.querySelector('#lever');
+    const machineStage = document.querySelector('#machine-stage');
+    const soundButton = document.querySelector('#sound-button');
+    const voice = document.querySelector('#voice');
+    const speech = document.querySelector('#speech');
+    const speechText = document.querySelector('#speech-text');
+    const sparkles = document.querySelector('#sparkles');
+    const today = new Date();
+    const dateKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    const czechMonthNames=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+    document.querySelector('#date-line').textContent=`${String(today.getDate()).padStart(2,'0')}.${czechMonthNames[today.getMonth()]}.${today.getFullYear()}`;
+
+    function setSprite(el,item) {
+      const slug=item.en.toLowerCase().replace(/\s+/g,'-');
+      let image=el.querySelector('img');
+      if(!image) {
+        image=document.createElement('img');
+        image.alt='';
+        image.decoding='async';
+        image.draggable=false;
+        el.replaceChildren(image);
+      }
+      const spriteURL=new URL(`assets/items/${slug}.png`,document.baseURI);
+      spriteURL.searchParams.set('v','2');
+      image.src=spriteURL.href;
+    }
+    const reels = items.slice(0,3).map((item,i) => {
+      const reel=document.createElement('div'); reel.className='reel'; reel.setAttribute('aria-label',`Válec ${i+1}`);
+      const icon=document.createElement('div'); icon.className='symbol'; setSprite(icon,item); reel.append(icon); reelsWindow.append(reel); return {reel,icon};
+    });
+    const cards = [0,1,2].map((i) => {
+      const card=document.createElement('article'); card.className='result-card';
+      card.innerHTML=`<span class="card-icon" aria-hidden="true"></span><span class="translation"><span class="czech"></span></span>`;
+      resultGrid.append(card); return card;
+    });
+
+    function dateSeed(text) {
+      let h=2166136261;
+      for (let i=0;i<text.length;i++) { h^=text.charCodeAt(i); h=Math.imul(h,16777619); }
+      return h>>>0;
+    }
+    function randomFrom(seed) {
+      let a=seed>>>0;
+      return () => { a+=0x6D2B79F5; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
+    }
+    function dailySelection() {
+      const random=randomFrom(dateSeed(dateKey));
+      const pool=items.slice();
+      for(let i=pool.length-1;i>0;i--) { const j=Math.floor(random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+      return pool.slice(0,3);
+    }
+    const todaysItems=dailySelection();
+
+    let audioContext=null, musicTimer=null, soundOn=true, spinning=false, voiceStarted=false, voiceBlocked=false, voicePlayPromise=null, voiceRequestId=0, monikaIntroduced=false, introPending=false, introEndedHandler=null;
+    function audioCtx() {
+      try {
+        if(!audioContext) { const Ctx=window.AudioContext||window.webkitAudioContext; if(Ctx) audioContext=new Ctx(); }
+        if(audioContext?.state==='suspended') { const resumed=audioContext.resume(); resumed?.catch?.(()=>{}); }
+        return audioContext;
+      } catch { return null; }
+    }
+    function tone(freq=440,duration=.11,type='sine',volume=.035,when=0) {
+      if(!soundOn) return;
+      const ctx=audioCtx(); if(!ctx) return;
+      const osc=ctx.createOscillator(), gain=ctx.createGain();
+      osc.type=type; osc.frequency.setValueAtTime(freq,ctx.currentTime+when);
+      gain.gain.setValueAtTime(.0001,ctx.currentTime+when);
+      gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+when+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+when+duration);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(ctx.currentTime+when); osc.stop(ctx.currentTime+when+duration+.02);
+    }
+    function startMusic() {
+      if(!soundOn || musicTimer || !window.AudioContext&&!window.webkitAudioContext) return;
+      const notes=[196,246.94,293.66,392,293.66,246.94,220,329.63]; let n=0;
+      tone(98,.42,'sine',.018);
+      musicTimer=window.setInterval(()=>{ tone(notes[n%notes.length],.58,'sine',.018); if(n%4===0) tone(notes[n%notes.length]/2,.78,'triangle',.012); n++; },620);
+    }
+    function stopMusic() { if(musicTimer){clearInterval(musicTimer); musicTimer=null;} }
+    function clickSound() { tone(460,.045,'square',.018); }
+    function spinSound() { tone(230+Math.random()*160,.055,'triangle',.025); }
+    function winSound() { [523.25,659.25,783.99,1046.5].forEach((n,i)=>tone(n,.48,'sine',.038,i*.085)); }
+    function showVoiceNeedsGesture() {
+      voiceBlocked=true;
+      soundButton.classList.remove('needs-gesture');
+      soundButton.title='Hlas Moniky se nepodařilo přehrát';
+      soundButton.setAttribute('aria-label','Hlas Moniky se nepodařilo přehrát');
+    }
+    function markVoiceStarted() {
+      voiceStarted=true; voiceBlocked=false; voicePlayPromise=null;
+      soundButton.classList.remove('needs-gesture');
+      soundButton.title='Zvuk zapnutý';
+      soundButton.setAttribute('aria-label','Vypnout zvuk');
+    }
+    function playVoice(fromGesture=false,onFailure=()=>{}) {
+      if(!soundOn || voiceStarted || (voicePlayPromise && !fromGesture)) { onFailure(); return; }
+      voice.volume=1; voice.muted=false;
+      try {
+        const playback=voice.play();
+        if(playback?.then) {
+          const requestId=++voiceRequestId;
+          voicePlayPromise=requestId;
+          playback.then(()=>{
+            if(requestId!==voiceRequestId) return;
+            markVoiceStarted();
+          }).catch(()=>{
+            if(requestId!==voiceRequestId) return;
+            voicePlayPromise=null;
+            showVoiceNeedsGesture();
+            onFailure();
+          });
+        } else {
+          markVoiceStarted();
+        }
+      } catch {
+        voicePlayPromise=null;
+        showVoiceNeedsGesture();
+        onFailure();
+      }
+    }
+    let speechTimer=null, speechRun=0;
+    function typeBubble() {
+      const sentence='tak se na to podíváme'; const run=++speechRun; let i=0;
+      clearTimeout(speechTimer); speechText.textContent=''; speech.classList.remove('done');
+      const write=()=>{
+        if(run!==speechRun) return;
+        speechText.textContent += sentence[i]; i++;
+        if(i<sentence.length) speechTimer=setTimeout(write,100); else speech.classList.add('done');
+      };
+      write();
+    }
+    function introduceMonika() {
+      if(monikaIntroduced) return;
+      monikaIntroduced=true; introPending=true; spinning=true;
+      speech.classList.add('is-in');
+      setTimeout(typeBubble,1000);
+      introEndedHandler=finishIntroAndRoll;
+      voice.addEventListener('ended',introEndedHandler,{once:true});
+      playVoice(true,finishIntroAndRoll);
+    }
+    function showMonika() { document.querySelector('#character-wrap').classList.add('is-in'); }
+    function finishIntroAndRoll() {
+      if(!introPending) return;
+      introPending=false;
+      if(introEndedHandler) voice.removeEventListener('ended',introEndedHandler);
+      introEndedHandler=null;
+      spinning=false;
+      startSpin(false);
+    }
+    function toast(message) {
+      const el=document.querySelector('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2100);
+    }
+    function revealResult(item,index) {
+      const icon=cards[index].querySelector('.card-icon'); setSprite(icon,item);
+      cards[index].querySelector('.czech').textContent=item.cs;
+      cards[index].classList.add('ready','pop'); setTimeout(()=>cards[index].classList.remove('pop'),650);
+    }
+    function showSparkles() { sparkles.classList.remove('show'); void sparkles.offsetWidth; sparkles.classList.add('show'); }
+    function pull() {
+      if(spinning || introPending) return;
+      if(!monikaIntroduced) { animatePull(); introduceMonika(); return; }
+      startSpin();
+    }
+    function animatePull() {
+      lever.classList.remove('pulled'); void lever.offsetWidth; lever.classList.add('pulled');
+      setTimeout(()=>lever.classList.remove('pulled'),520);
+      machineStage.classList.remove('lever-pulled'); void machineStage.offsetWidth; machineStage.classList.add('lever-pulled');
+      setTimeout(()=>machineStage.classList.remove('lever-pulled'),700);
+    }
+    function startSpin(animateHandle=true) {
+      if(spinning) return;
+      spinning=true;
+      try { soundOn && clickSound(); startMusic(); } catch {}
+      if(animateHandle) animatePull();
+      resultGrid.setAttribute('aria-busy','true'); cards.forEach(card=>card.classList.remove('ready'));
+      const durations=[1020,1500,1980];
+      reels.forEach(({reel,icon},idx)=>{
+        reel.classList.add('spinning');
+        let count=0;
+        const tick=setInterval(()=>{ setSprite(icon,items[Math.floor(Math.random()*items.length)]); spinSound(); count++; },72);
+        setTimeout(()=>{
+          clearInterval(tick); setSprite(icon,todaysItems[idx]); reel.classList.remove('spinning'); reel.classList.remove('land'); void reel.offsetWidth; reel.classList.add('land');
+          revealResult(todaysItems[idx],idx); tone(520+idx*110,.13,'triangle',.028);
+          if(idx===2){
+            spinning=false;
+            resultGrid.removeAttribute('aria-busy'); showSparkles(); winSound();
+          }
+        },durations[idx]);
+      });
+    }
+    lever.addEventListener('click',pull);
+    soundButton.addEventListener('click',()=>{
+      soundOn=!soundOn;
+      soundButton.classList.toggle('is-muted',!soundOn);
+      soundButton.title=soundOn?'Zvuk zapnutý':'Zvuk vypnutý'; soundButton.setAttribute('aria-label',soundOn?'Vypnout zvuk':'Zapnout zvuk');
+      if(soundOn){audioCtx();startMusic();toast('Zvuk zapnutý');} else {stopMusic();voice.pause();if(introPending)finishIntroAndRoll();toast('Zvuk vypnutý');}
+    });
+    setTimeout(showMonika,0);
+  </script>
+</body>
+</html>
